@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contratações em foco</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="faixa-superior">
+      <div class="faixa-conteudo">DESAFIO TÉCNICO <span>Dados públicos · Lei nº 14.133/2021</span></div>
+    </div>
+    <header class="topo">
+      <div class="topo-conteudo">
+        <a class="marca" href="/" aria-label="Contratações em foco — página inicial">
+          <img src="/logo/govbrColorida.webp" alt="gov.br">
+        </a>
+        <div class="identidade">
+          <strong>Contratações em foco</strong>
+          <small>Painel de dados abertos</small>
+        </div>
+        <a class="fonte-link" href="https://dadosabertos.compras.gov.br/swagger-ui/index.html">Acessar a API oficial <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main>
+      <nav class="caminho" aria-label="Você está aqui">
+        <span>Início</span><span aria-hidden="true">›</span><span>Painel de contratações</span>
+      </nav>
+      <section class="intro">
+        <p class="eyebrow">DADOS ABERTOS DE COMPRAS PÚBLICAS</p>
+        <h1>Painel de contratações</h1>
+        <p>Consulte dados de contratações públicas, explore os resultados e gere relatórios para análise.</p>
+        <div class="intro-detalhe"><span aria-hidden="true">ⓘ</span> Dados do Compras.gov.br · Módulo 07</div>
+      </section>
+      <section class="consulta no-print" id="consulta" aria-labelledby="titulo-consulta">
+        <div class="section-head">
+          <div>
+            <span class="step">CONSULTA DE DADOS</span>
+            <h2 id="titulo-consulta">Selecione os filtros</h2>
+          </div>
+          <p>As três listagens usam datas de eventos diferentes.</p>
+        </div>
+        <form id="formulario">
+          <label><span class="campo-titulo">Data inicial</span><input id="inicio" type="date" required></label>
+          <label><span class="campo-titulo">Data final</span><input id="fim" type="date" required></label>
+          <label><span class="campo-titulo">Código da modalidade</span><input id="modalidade" type="number" min="1" max="999" value="6" required><small>Obrigatório só para contratações. Confira o código na API.</small></label>
+          <label><span class="campo-titulo">CNPJ do órgão (opcional)</span><input id="cnpj" inputmode="numeric" maxlength="14" placeholder="Somente 14 números" pattern="[0-9]{14}"></label>
+          <label><span class="campo-titulo">Máximo de páginas da API</span><input id="paginas" type="number" min="1" max="10" value="2" required><small>Até 100 registros por página da API.</small></label>
+          <button id="consultar" type="submit">Consultar dados <span>↗</span></button>
+        </form>
+        <p id="estado" role="status" aria-live="polite">Selecione o período para começar.</p>
+      </section>
+      <section id="painel" hidden aria-labelledby="titulo-painel">
+        <div class="section-head result-head">
+          <div>
+            <span class="step">RESULTADO DA CONSULTA</span>
+            <h2 id="titulo-painel">Visão do período</h2>
+            <p id="subtitulo"></p>
+          </div>
+          <button class="secondary no-print" id="imprimir" type="button">Salvar relatório em PDF ↗</button>
+        </div>
+        <div class="alerta">
+          <strong>Leia antes de comparar.</strong> Contratações usam data de publicação e modalidade; itens usam data de inclusão; resultados usam data de resultado. As listagens não são automaticamente a mesma coorte. Os totais abaixo são registros obtidos, sujeitos ao limite de páginas.
+        </div>
+        <div id="cards" class="cards">
+        </div>
+        <article class="panel no-print">
+          <label for="filtro-orgao">Explorar contratações por órgão</label><select id="filtro-orgao"><option value="">Todos os órgãos</option></select><p>Este filtro atua apenas no gráfico e na tabela de contratações; não altera os cartões nem a cobertura da coleta.</p>
+        </article>
+        <div class="grid">
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="step">DISTRIBUIÇÃO</span>
+                <h3>Contratações por órgão</h3>
+              </div>
+              <span class="tag">TOP 8</span>
+            </div>
+            <p>Quantidade de registros obtidos na listagem de contratações.</p>
+            <div id="grafico-orgao">
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="step">COMPOSIÇÃO</span>
+                <h3>Itens por tipo</h3>
+              </div>
+            </div>
+            <p>Distribuição dos itens obtidos por tipo de material ou serviço.</p>
+            <div id="grafico-tipo" class="grafico-rosca">
+            </div>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="step">SITUAÇÃO</span>
+              <h3>Resultados de itens</h3>
+            </div>
+          </div>
+          <p>Situações informadas na janela de resultados. Ausência de dados não significa insucesso.</p>
+          <div id="grafico-situacao">
+          </div>
+        </article>
+        <article class="panel">
+          <span class="step">DETALHAMENTO</span>
+          <h3>Contratações por período</h3>
+          <p id="filtro-ativo"></p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Identificador da compra</th>
+                  <th>Órgão</th>
+                  <th>UF</th>
+                  <th>Publicação</th>
+                  <th>Situação</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-contratacoes">
+              </tbody>
+            </table>
+          </div>
+          <nav class="paginacao no-print" aria-label="Paginação das contratações">
+            <span id="resumo-pagina" aria-live="polite"></span>
+            <div class="paginacao-botoes">
+              <button id="pagina-anterior" class="secondary" type="button">Anterior</button>
+              <span id="numero-pagina"></span>
+              <button id="pagina-proxima" class="secondary" type="button">Próxima</button>
+            </div>
+          </nav>
+        </article>
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="step">RASTREABILIDADE</span>
+              <h3>Cobertura da coleta</h3>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Consulta</th>
+                  <th>Coleta</th>
+                  <th>Resultado e observações</th>
+                </tr>
+              </thead>
+              <tbody id="cobertura">
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="panel">
+          <span class="step">METODOLOGIA</span>
+          <h3>Como ler este relatório</h3>
+          <p>O período é aplicado à data de publicação das contratações, à data de inclusão dos itens e à data do resultado dos itens. A modalidade filtra somente as contratações; o CNPJ, quando informado, filtra as três listagens. As consultas por identificador são feitas para até três compras da listagem, sem representar todos os detalhes da população.</p><p>Os dados podem mudar durante a paginação. Duplicatas exatamente iguais nos campos apresentados são removidas, mas versões diferentes de um mesmo registro podem permanecer. Os valores e contagens referem-se apenas aos dados obtidos; resultados incompletos não representam o total da fonte.</p><p>Fonte: <a href="https://dadosabertos.compras.gov.br/swagger-ui/index.html">API de Dados Abertos do Compras.gov.br — Módulo 07</a>. Extração: <span id="extracao"></span>.</p>
+        </article>
+      </section>
+    </main>
+    <footer>
+      CONTRATAÇÕES EM FOCO <span>·</span> Desafio técnico e análise de dados públicos
+    </footer>
+  </body>
+</html>
